@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block crumb %}DOCUMENT CENTRE{% endblock %}
+{% block content %}
+<section class="welcome-row">
+  <div>
+    <div class="eyebrow">KYC & INCOME EVIDENCE</div>
+    <h1 class="page-title">Document centre</h1>
+    <p class="page-subtitle">Upload, track and review supporting documents for customer assessments.</p>
+  </div>
+</section>
+
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="panel-card">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+          <div class="eyebrow">NEW DOCUMENT</div>
+          <h5 class="mb-1">Upload supporting evidence</h5>
+          <p class="page-subtitle mb-0">Choose the customer and their assessment before attaching a document.</p>
+        </div>
+        <span class="risk-pill MODERATE">Officer upload</span>
+      </div>
+      <form method="post" action="{{ url_for('document_upload') }}" enctype="multipart/form-data" id="documentUploadForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-6 col-lg-3">
+            <label class="form-label" for="customerSelect">Customer</label>
+            <select class="form-select" id="customerSelect" required>
+              <option value="">Select customer</option>
+              {% for c in customers %}
+                <option value="{{ c.id }}">{{ c.full_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <label class="form-label" for="assessmentSelect">Loan assessment</label>
+            <select class="form-select" id="assessmentSelect" name="assessment_id" required disabled>
+              <option value="">Select customer first</option>
+              {% for a in assessments %}
+                <option value="{{ a.id }}" data-customer-id="{{ a.customer_id }}">
+                  #{{ a.id }} · {{ a.customer_name }} · {{ a.created_at.strftime('%d %b %Y') }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6 col-lg-2">
+            <label class="form-label" for="documentType">Document category</label>
+            <select class="form-select" id="documentType" name="document_type" required>
+              <option value="Identity proof">Identity proof</option>
+              <option value="Address proof">Address proof</option>
+              <option value="Income proof">Income proof</option>
+              <option value="Bank statement">Bank statement</option>
+              <option value="Employment proof">Employment proof</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <label class="form-label" for="documentFile">Choose file</label>
+            <input class="form-control" type="file" id="documentFile" name="document" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required>
+            <small class="text-muted">PDF, JPG or PNG · Maximum 8 MB</small>
+          </div>
+          <div class="col-lg-1 d-grid">
+            <button class="btn btn-accent" type="submit">Upload</button>
+          </div>
+        </div>
+      </form>
+      <div class="disclaimer mt-3">Uploaded files are stored in the application's private upload folder. New uploads start with <b>PENDING</b> status and must be checked by an authorised officer.</div>
+    </div>
+  </div>
+</div>
+
+<div class="panel-card">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <div class="eyebrow">DOCUMENT REGISTER</div>
+      <h5 class="mb-0">Uploaded documents</h5>
+    </div>
+    <span class="text-muted small">{{ rows|length }} record(s)</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table premium-table">
+      <thead><tr><th>Applicant</th><th>Document</th><th>File</th><th>Uploaded</th><th>Verification</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for d in rows %}
+        <tr>
+          <td><b>{{ d.customer_name }}</b><small>Assessment #{{ d.assessment_id }}</small></td>
+          <td>{{ d.document_type }}</td>
+          <td>{{ d.original_name }}</td>
+          <td>{{ d.uploaded_at.strftime('%d %b %Y') }}</td>
+          <td><span class="risk-pill {{ 'LOW' if d.verification_status=='VERIFIED' else 'HIGH' if d.verification_status=='REJECTED' else 'MODERATE' }}">{{ d.verification_status }}</span></td>
+          <td><a class="text-link" href="{{ url_for('assessment_documents',assessment_id=d.assessment_id) }}">Review →</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-state">No documents uploaded yet. Use the upload form above to add the first document.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const customerSelect = document.getElementById('customerSelect');
+  const assessmentSelect = document.getElementById('assessmentSelect');
+  if (!customerSelect || !assessmentSelect) return;
+  const assessmentOptions = Array.from(assessmentSelect.querySelectorAll('option[data-customer-id]'));
+
+  function updateAssessments() {
+    const customerId = customerSelect.value;
+    assessmentSelect.value = '';
+    assessmentSelect.disabled = !customerId;
+    assessmentSelect.querySelectorAll('option[data-customer-id]').forEach(option => {
+      option.hidden = !customerId || option.dataset.customerId !== customerId;
+    });
+    const visibleCount = assessmentOptions.filter(option => option.dataset.customerId === customerId).length;
+    assessmentSelect.options[0].textContent = !customerId
+      ? 'Select customer first'
+      : (visibleCount ? 'Select assessment' : 'No assessments for this customer');
+  }
+
+  customerSelect.addEventListener('change', updateAssessments);
+  updateAssessments();
+})();
+</script>
+{% endblock %}
