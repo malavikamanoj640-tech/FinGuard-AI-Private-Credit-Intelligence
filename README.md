@@ -266,6 +266,17 @@ python -m compileall -q .
 ```
 
 Refer to `TESTING_CHECKLIST.md` for manual testing steps.
+---
+<img width="1820" height="907" alt="image" src="https://github.com/user-attachments/assets/c01af7f4-dbbc-410c-b81c-f05e49de5136" />
+
+<img width="1096" height="847" alt="image" src="https://github.com/user-attachments/assets/e0d70197-9b04-4a92-adc2-e4c5b98557e0" />
+
+<img width="1887" height="867" alt="image" src="https://github.com/user-attachments/assets/960f130f-c6a9-4c84-a11f-0e252a6c34f2" />
+
+<img width="1882" height="912" alt="image" src="https://github.com/user-attachments/assets/0dc4fd99-964c-425a-b9f1-44588cc8d0a3" />
+
+<img width="1862" height="911" alt="image" src="https://github.com/user-attachments/assets/6a06cb9a-049e-46bc-957f-deaabfea95ec" />
+
 
 ## Project Information
 
